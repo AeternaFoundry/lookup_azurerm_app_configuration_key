@@ -6,12 +6,26 @@ Required:
     - key
 Optional:
     - label
+    - timeouts (block):
+        - read (optional)
 EOT
 
   type = map(object({
     configuration_store_id = string
     key                    = string
     label                  = optional(string)
+    timeouts = optional(object({
+      read = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.app_configuration_key_lookup : (
+        length(trimspace(v.key)) > 0
+      )
+    ])
+    error_message = "must not be empty or only whitespace"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
