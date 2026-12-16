@@ -21,11 +21,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.app_configuration_key_lookup : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.configuration_store_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_configuration_key_lookup : (
         length(trimspace(v.key)) > 0
       )
     ])
     error_message = "must not be empty or only whitespace"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
